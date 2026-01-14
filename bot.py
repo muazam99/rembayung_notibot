@@ -2,8 +2,9 @@ from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 from typing import List, Dict
 from config import Config
-from checker import check_all_dates
+from checker import check_all_dates, check_slots
 from state_manager import load_state, save_state, compare_states
+from datetime import datetime
 
 
 async def send_notification(application: Application, message: str) -> None:
@@ -166,6 +167,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 /start - Show welcome message and configuration
 /status - Display current slot availability
 /check_now - Force an immediate slot check
+/check_today - Check today's availability with detailed status
 /help - Show this help message
 
 <b>How it works:</b>
@@ -185,6 +187,36 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await update.message.reply_text(message, parse_mode='HTML')
 
 
+async def check_today_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Handle the /check_today command - shows all time slots for today with availability status."""
+    await update.message.reply_text("🔍 Checking today's availability...")
+
+    # Get today's date
+    today = datetime.now().strftime("%Y-%m-%d")
+
+    # Check available slots
+    available_slots = check_slots(today)
+
+    # Create booking URL
+    booking_url = f"{Config.BOOKING_BASE_URL}?date={today}&party_size={Config.PARTY_SIZE}"
+
+    # Format the message
+    message = f"📅 <b>Today's Availability - {today}</b>\n\n"
+    message += f"👥 <b>Party Size:</b> {Config.PARTY_SIZE}\n"
+    message += f"🔗 <a href=\"{booking_url}\">Book Here</a>\n\n"
+
+    if available_slots:
+        message += f"✅ <b>Available Slots ({len(available_slots)}):</b>\n"
+        for slot in available_slots:
+            message += f"  • {slot}\n"
+    else:
+        message += "❌ <b>No slots available</b>\n"
+
+    message += "\n💡 <i>Use /check_now to refresh this data</i>"
+
+    await update.message.reply_text(message, parse_mode='HTML')
+
+
 def setup_bot():
     """
     Create and configure the Telegram bot application.
@@ -199,6 +231,7 @@ def setup_bot():
     application.add_handler(CommandHandler("start", start_command))
     application.add_handler(CommandHandler("status", status_command))
     application.add_handler(CommandHandler("check_now", check_now_command))
+    application.add_handler(CommandHandler("check_today", check_today_command))
     application.add_handler(CommandHandler("help", help_command))
 
     return application

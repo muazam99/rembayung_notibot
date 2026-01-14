@@ -4,7 +4,7 @@ import sys
 from telegram.ext import Application, CommandHandler
 from apscheduler.schedulers.background import BackgroundScheduler
 from config import Config
-from bot import check_and_notify, start_command, status_command, check_now_command, help_command
+from bot import check_and_notify, start_command, status_command, check_now_command, check_today_command, help_command
 
 
 def main():
@@ -28,6 +28,7 @@ def main():
     application.add_handler(CommandHandler("start", start_command))
     application.add_handler(CommandHandler("status", status_command))
     application.add_handler(CommandHandler("check_now", check_now_command))
+    application.add_handler(CommandHandler("check_today", check_today_command))
     application.add_handler(CommandHandler("help", help_command))
 
     print("✓ Bot initialized")
