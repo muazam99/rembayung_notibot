@@ -147,13 +147,24 @@ async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
             times_str = ", ".join(slots)
             message += f"• {date}: {times_str}\n"
 
-    # Add last checked time
+    # Add last checked time (convert to UTC+8)
     if last_checked:
         try:
-            from datetime import datetime
+            from datetime import datetime, timezone, timedelta
             checked_time = datetime.fromisoformat(last_checked)
-            time_str = checked_time.strftime("%Y-%m-%d %H:%M:%S")
-            message += f"\n🕒 <b>Last checked:</b> {time_str}"
+
+            # Define UTC+8 timezone
+            utc_plus_8 = timezone(timedelta(hours=8))
+
+            # If the datetime is naive (no timezone), assume it's UTC and convert
+            if checked_time.tzinfo is None:
+                checked_time = checked_time.replace(tzinfo=timezone.utc).astimezone(utc_plus_8)
+            else:
+                # If it has timezone info, convert to UTC+8
+                checked_time = checked_time.astimezone(utc_plus_8)
+
+            time_str = checked_time.strftime("%Y-%m-%d %H:%M:%S %Z")
+            message += f"\n🕒 <b>Last checked:</b> {time_str} (UTC+8)"
         except:
             message += f"\n🕒 <b>Last checked:</b> {last_checked}"
     else:
