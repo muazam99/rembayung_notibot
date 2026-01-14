@@ -1,0 +1,16 @@
+services:
+  bot:
+    build: .
+    container_name: rembayung-bot
+    restart: unless-stopped
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - CHAT_ID=${CHAT_ID}
+      - PARTY_SIZE=${PARTY_SIZE:-3}
+      - API_BASE_URL=${API_BASE_URL:-https://letsumai.com/widget/api/v2/slots}
+      - BOOKING_BASE_URL=${BOOKING_BASE_URL:-https://reservation.umai.io/en/widget/rembayung}
+      - VENUE_API_KEY=${VENUE_API_KEY}
+      - CHECK_INTERVAL_MINUTES=${CHECK_INTERVAL_MINUTES:-10}
+      - DAYS_TO_CHECK=${DAYS_TO_CHECK:-7}
+    volumes:
+      - ./data:/app/data
