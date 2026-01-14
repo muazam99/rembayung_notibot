@@ -1,28 +1,32 @@
 import json
 import os
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Optional
+from datetime import datetime
 from config import Config
 
 
 STATE_FILE = Config.STATE_FILE
 
 
-def load_state() -> Dict[str, List[str]]:
+def load_state() -> Tuple[Dict[str, List[str]], Optional[str]]:
     """
     Load previous state from file.
 
     Returns:
-        Dictionary mapping dates to lists of available slots
+        Tuple of (dictionary mapping dates to lists of available slots, last_check_timestamp)
     """
     if not os.path.exists(STATE_FILE):
-        return {}
+        return {}, None
 
     try:
         with open(STATE_FILE, 'r') as f:
-            return json.load(f)
+            data = json.load(f)
+            # Return state and timestamp (if exists)
+            timestamp = data.pop("_last_checked", None)
+            return data, timestamp
     except (json.JSONDecodeError, IOError) as e:
         print(f"Error loading state file: {e}")
-        return {}
+        return {}, None
 
 
 def save_state(state: Dict[str, List[str]]) -> None:
@@ -33,8 +37,12 @@ def save_state(state: Dict[str, List[str]]) -> None:
         state: Dictionary mapping dates to lists of available slots
     """
     try:
+        # Add timestamp to state
+        state_with_timestamp = state.copy()
+        state_with_timestamp["_last_checked"] = datetime.now().isoformat()
+
         with open(STATE_FILE, 'w') as f:
-            json.dump(state, f, indent=2)
+            json.dump(state_with_timestamp, f, indent=2)
     except IOError as e:
         print(f"Error saving state file: {e}")
 

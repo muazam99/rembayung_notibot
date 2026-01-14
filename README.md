@@ -85,9 +85,52 @@ The bot will:
 ### Bot Commands
 
 - `/start` - Show welcome message and current configuration
-- `/status` - Display current slot availability for all dates
-- `/check_now` - Force an immediate check for slot changes
+- `/status` - Display cached slot availability (from last check, no API call)
+- `/check_now` - Force an immediate check for slot changes (makes live API calls and sends notifications for changes)
+- `/check_today` - Check today's availability with detailed status (shows all time slots for today)
 - `/help` - Show available commands and usage information
+
+#### Command Differences
+
+**`/status` vs `/check_now`:**
+- `/status` shows the **last known availability** from cached state - fast, no API calls
+- `/check_now` makes **live API checks** for all dates, detects changes, and sends notifications
+
+**Use `/status` when:**
+- You just want to quickly see what's available
+- You don't need real-time data
+- You want to avoid making API calls
+
+**Use `/check_now` when:**
+- You want to force an immediate refresh
+- You suspect availability has changed
+- You want to get notified of any changes
+
+**Use `/check_today` when:**
+- You only care about today's availability
+- You want detailed time slot information for today
+- You need a quick booking link for today
+
+### Setting Up Bot Commands (BotFather)
+
+To make your bot commands appear in Telegram's menu, you need to set them up via BotFather:
+
+1. Open Telegram and chat with [@BotFather](https://t.me/botfather)
+2. Send `/setcommands`
+3. Select your bot from the list
+4. Copy and paste the commands below:
+
+```
+start - Show welcome message and configuration
+status - Display cached slot availability (from last check)
+check_now - Force an immediate check for slot changes (live API)
+check_today - Check today's availability with detailed status
+help - Show available commands and usage information
+```
+
+5. Send the message and you should see "Success! Commands updated."
+
+After this, users will see a menu of commands when they type `/` in your bot!
 
 ### Notification Examples
 

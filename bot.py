@@ -75,7 +75,7 @@ async def check_and_notify(application: Application) -> None:
     print("="*50)
 
     # Load previous state
-    old_state = load_state()
+    old_state, _ = load_state()
 
     # Check current availability
     new_state = check_all_dates()
@@ -131,7 +131,7 @@ async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     """Handle the /status command."""
     await update.message.reply_text("🔍 Checking current availability...")
 
-    state = load_state()
+    state, last_checked = load_state()
     if not state:
         await update.message.reply_text("No availability data yet. Use /check_now to perform the first check.")
         return
@@ -146,6 +146,18 @@ async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         for date, slots in sorted(available_dates.items()):
             times_str = ", ".join(slots)
             message += f"• {date}: {times_str}\n"
+
+    # Add last checked time
+    if last_checked:
+        try:
+            from datetime import datetime
+            checked_time = datetime.fromisoformat(last_checked)
+            time_str = checked_time.strftime("%Y-%m-%d %H:%M:%S")
+            message += f"\n🕒 <b>Last checked:</b> {time_str}"
+        except:
+            message += f"\n🕒 <b>Last checked:</b> {last_checked}"
+    else:
+        message += "\n🕒 <b>Last checked:</b> Unknown"
 
     await update.message.reply_text(message, parse_mode='HTML')
 
